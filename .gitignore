@@ -1,0 +1,35 @@
+# Segredos e configuração local (as chaves de API ficam aqui)
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# Dados: banco SQLite, investigações, base ATT&CK, certificados TLS gerados
+data/
+certs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Chaves e certificados
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Python / ambiente
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

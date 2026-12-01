@@ -1,0 +1,8 @@
+data/
+.env
+.env.*
+!.env.docker.example
+**/__pycache__/
+*.pyc
+*.zip
+.git/

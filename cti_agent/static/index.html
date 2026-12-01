@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTI Workbench</title>
+<script src="/static/theme.js"></script>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside id="sidebar">
+  <div class="sb-head">
+    <span class="sb-brand"><b>CTI</b><span class="sb-label"> Workbench</span></span>
+    <button class="icon-btn" id="sb-toggle" title="Recolher menu" aria-label="Recolher menu">
+      <svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>
+    </button>
+  </div>
+  <nav class="sb-nav">
+    <button data-view="new" title="Nova investigação"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span class="sb-label">Nova investigação</span></button>
+    <button data-view="kb" title="Base de conhecimento"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg><span class="sb-label">Base de conhecimento</span></button>
+  </nav>
+  <div class="sb-hist sb-label">
+    <div class="sb-section">Investigações</div>
+    <input id="hist-filter" placeholder="Filtrar…">
+    <ul id="history"></ul>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-user" id="sb-user"></div>
+    <nav class="sb-nav sb-nav-foot">
+    <button data-view="account" title="Conta e usuários"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.7"/><path d="M2.8 14c.6-2.6 2.7-4.2 5.2-4.2s4.6 1.6 5.2 4.2"/></svg><span class="sb-label">Conta</span></button>
+    <button data-view="settings" title="Configurações"><svg viewBox="0 0 16 16"><path d="M12.68 6.55L14.27 6.73A6.4 6.4 0 0 1 14.27 9.27L12.68 9.45A4.9 4.9 0 0 1 12.33 10.29L13.33 11.54A6.4 6.4 0 0 1 11.54 13.33L10.29 12.33A4.9 4.9 0 0 1 9.45 12.68L9.27 14.27A6.4 6.4 0 0 1 6.73 14.27L6.55 12.68A4.9 4.9 0 0 1 5.71 12.33L4.46 13.33A6.4 6.4 0 0 1 2.67 11.54L3.67 10.29A4.9 4.9 0 0 1 3.32 9.45L1.73 9.27A6.4 6.4 0 0 1 1.73 6.73L3.32 6.55A4.9 4.9 0 0 1 3.67 5.71L2.67 4.46A6.4 6.4 0 0 1 4.46 2.67L5.71 3.67A4.9 4.9 0 0 1 6.55 3.32L6.73 1.73A6.4 6.4 0 0 1 9.27 1.73L9.45 3.32A4.9 4.9 0 0 1 10.29 3.67L11.54 2.67A6.4 6.4 0 0 1 13.33 4.46L12.33 5.71A4.9 4.9 0 0 1 12.68 6.55Z"/><circle cx="8" cy="8" r="2"/></svg><span class="sb-label">Configurações</span></button>
+      <button id="theme-toggle" title="Alternar tema claro/escuro"><svg class="theme-ico-moon" viewBox="0 0 16 16"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z"/></svg><svg class="theme-ico-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg><span class="sb-label" id="theme-label">Tema claro</span></button>
+      <button id="logout" title="Sair"><svg viewBox="0 0 16 16"><path d="M6 2.5H3.5v11H6M10.5 5l3 3-3 3M13.5 8H6.5"/></svg><span class="sb-label">Sair</span></button>
+    </nav>
+    <div id="status-box" class="sb-status sb-label"></div>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- nova investigação -->
+  <section id="v-new" class="view hidden">
+    <header class="page-head"><h1>Nova investigação</h1>
+      <p class="muted">Informe um grupo de ameaça, malware ou ataque. O agente consulta primeiro o banco local e, se autorizado, a web.</p></header>
+    <form id="new-form" class="panel form" autocomplete="off">
+      <div class="field">
+        <label for="q">Alvo</label>
+        <div class="ac-wrap"><input id="q" placeholder="ex.: APT29, LockBit, Volt Typhoon, ataque à SolarWinds" required><div id="ac" class="ac hidden"></div></div>
+        <div id="prior" class="prior hidden"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label for="etype">Tipo</label><select id="etype"></select></div>
+        <div class="field"><label for="depth">Profundidade da pesquisa web</label><select id="depth"></select></div>
+        <div class="field"><label>Fontes de pesquisa</label>
+          <div class="checks">
+            <label><input type="checkbox" id="use-db" checked> Banco de dados local</label>
+            <label><input type="checkbox" id="use-web" checked> Pesquisa web</label>
+          </div>
+        </div>
+      </div>
+      <div id="src-note" class="note"></div>
+      <div class="grid2">
+        <div class="field"><label for="m-research-model">Modelo da pesquisa web</label>
+          <div class="pm"><select id="m-research-prov" aria-label="Provedor da pesquisa"></select><input id="m-research-model" autocomplete="off"></div>
+          <div class="hint" id="m-research-hint"></div></div>
+        <div class="field"><label for="m-report-model">Modelo do relatório</label>
+          <div class="pm"><select id="m-report-prov" aria-label="Provedor do relatório"></select><input id="m-report-model" autocomplete="off"></div>
+          <div class="hint" id="m-report-hint"></div></div>
+      </div>
+      <div class="field"><label for="notes">Foco ou observações <span class="muted">(opcional)</span></label>
+        <textarea id="notes" rows="2" placeholder="ex.: priorizar campanhas contra o setor financeiro no Brasil em 2026"></textarea></div>
+      <label class="check"><input type="checkbox" id="include-kb" checked> Incluir as técnicas documentadas na base MITRE ATT&amp;CK</label>
+      <div class="form-actions"><button type="submit" class="btn primary" id="go">Iniciar investigação</button></div>
+    </form>
+  </section>
+
+  <!-- base de conhecimento -->
+  <section id="v-kb" class="view hidden">
+    <header class="page-head"><h1>Base de conhecimento</h1>
+      <p class="muted">Tudo o que já foi pesquisado fica no banco local e é consultado antes da web.</p></header>
+    <div id="kb-stats" class="stats"></div>
+    <input id="kb-q" class="kb-search" placeholder="Buscar ator, malware, IOC, técnica (T1566), domínio de fonte…">
+    <div id="kb-results"></div>
+  </section>
+
+  <!-- configurações -->
+  <section id="v-settings" class="view hidden">
+    <header class="page-head"><h1>Configurações</h1><p class="muted" id="set-path"></p></header>
+    <form id="set-form" autocomplete="off"></form>
+  </section>
+
+  <!-- conta e usuários -->
+  <section id="v-account" class="view hidden">
+    <header class="page-head"><h1>Conta</h1><p class="muted" id="acct-sub"></p></header>
+    <div id="acct-body"></div>
+  </section>
+
+  <!-- investigação -->
+  <section id="v-inv" class="view hidden">
+    <header class="inv-head">
+      <div>
+        <div class="eyebrow" id="v-kind"></div>
+        <h1 id="v-title"></h1>
+        <div id="v-sub" class="muted small"></div>
+      </div>
+      <div class="actions" id="v-actions">
+        <button class="btn hidden" id="v-retry" title="Usa os dossiês já coletados, sem nova pesquisa">Gerar relatório novamente</button>
+        <div class="menu-wrap">
+          <button class="btn" id="exp-btn">Exportar</button>
+          <div class="menu hidden" id="exp-menu">
+            <a data-fmt="md">Relatório completo (.md)</a>
+            <a data-fmt="navigator">Camada ATT&amp;CK Navigator (.json)</a>
+            <a data-fmt="iocs">IOCs (.csv)</a>
+            <a data-fmt="json">Registro completo (.json)</a>
+          </div>
+        </div>
+        <button class="btn danger" id="v-delete">Excluir</button>
+      </div>
+    </header>
+    <div id="progress" class="progress hidden"><ol class="steps" id="steps"></ol><div class="counters" id="counters"></div></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="tab-body"></div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden"><button class="icon-btn close" id="drawer-close" aria-label="Fechar">
+  <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><div id="drawer-body"></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

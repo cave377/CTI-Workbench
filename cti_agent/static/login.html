@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — CTI Workbench</title>
+<script src="/static/theme.js"></script>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+<main class="auth">
+  <div class="auth-brand"><b>CTI</b> Workbench</div>
+
+  <form id="f-login" class="auth-card hidden" autocomplete="on">
+    <h1>Entrar</h1>
+    <div class="field"><label for="l-user">Usuário</label><input id="l-user" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="l-pass">Senha</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+    <div class="auth-msg" id="l-msg" role="alert"></div>
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+
+  <form id="f-setup" class="auth-card hidden" autocomplete="off">
+    <h1>Primeiro acesso</h1>
+    <p class="muted">Crie a conta de administrador. O código de configuração aparece no terminal onde o servidor foi iniciado
+      (no Docker: <code>docker compose logs cti</code>).</p>
+    <div class="field"><label for="s-code">Código de configuração</label><input id="s-code" placeholder="XXXXXX-XXXXXX-XXXXXX" required class="mono"></div>
+    <div class="field"><label for="s-user">Usuário administrador</label><input id="s-user" autocomplete="username" required></div>
+    <div class="field"><label for="s-pass">Senha</label><input id="s-pass" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label for="s-pass2">Confirmar senha</label><input id="s-pass2" type="password" autocomplete="new-password" required></div>
+    <p class="hint">Mínimo de 10 caracteres. Use uma frase-senha.</p>
+    <div class="auth-msg" id="s-msg" role="alert"></div>
+    <button class="btn primary" type="submit">Criar administrador</button>
+  </form>
+
+  <form id="f-change" class="auth-card hidden" autocomplete="off">
+    <h1>Troque sua senha</h1>
+    <p class="muted">Sua senha foi definida por um administrador. Escolha uma nova para continuar.</p>
+    <div class="field"><label for="c-cur">Senha atual</label><input id="c-cur" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="c-new">Nova senha</label><input id="c-new" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label for="c-new2">Confirmar nova senha</label><input id="c-new2" type="password" autocomplete="new-password" required></div>
+    <div class="auth-msg" id="c-msg" role="alert"></div>
+    <button class="btn primary" type="submit">Salvar e continuar</button>
+  </form>
+
+  <p class="auth-foot"><span id="foot"></span> · <a class="auth-theme" id="theme-toggle"></a></p>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

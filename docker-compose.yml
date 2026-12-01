@@ -1,0 +1,43 @@
+# CTI Workbench — uso:
+#   1. cp .env.docker.example .env.docker   (e preencha o administrador inicial)
+#   2. docker compose up -d --build
+#   3. abra https://localhost:8443  (certificado autoassinado na primeira vez)
+#   Logs / código de primeiro acesso:  docker compose logs -f cti
+services:
+  cti:
+    build: .
+    image: cti-workbench:latest
+    container_name: cti-workbench
+    restart: unless-stopped
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      CTI_HOST: 0.0.0.0
+      CTI_PORT: "8765"
+      CTI_DATA_DIR: /data
+      CTI_ENV_FILE: /data/.env
+      CTI_TLS: "on"
+      TZ: ${TZ:-America/Sao_Paulo}
+      # Hosts permitidos, administrador inicial e chaves: em .env.docker
+    ports:
+      # Por padrão só este computador acessa. Para a rede local, troque por "8443:8765"
+      # e inclua o nome/IP do servidor em CTI_ALLOWED_HOSTS.
+      - "127.0.0.1:8443:8765"
+    volumes:
+      # Volume gerenciado pelo Docker: fica fora de pastas sincronizadas (Google Drive/OneDrive)
+      - cti-data:/data
+      # Certificado próprio (opcional): descomente e defina CTI_TLS_CERT/CTI_TLS_KEY em .env.docker
+      # - ./certs:/certs:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 256
+
+volumes:
+  cti-data:
